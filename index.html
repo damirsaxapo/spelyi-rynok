@@ -6,15 +6,15 @@
   <meta name="description" content="Демонстрационная витрина овощной лавки «Спелый рынок». Выберите овощи, фрукты и зелень, соберите корзину и загляните на кухню.">
   <meta name="theme-color" content="#faf7ed">
   <link rel="icon" href="assets/tomato.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="assets/fonts.css"><link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="assets/fonts.css"><link rel="stylesheet" href="style.css?v=594a7c3bbe">
   <link rel="preload" href="assets/garden.webp" as="image" fetchpriority="high">
-  <script defer src="app.js"></script>
-  <meta property="og:type" content="website">
+  <script defer src="app.js?v=47a7e87206"></script>
+    <meta property="og:type" content="website">
   <meta property="og:locale" content="ru_RU">
   <meta property="og:title" content="Спелый рынок — овощная и фруктовая лавка">
   <meta property="og:description" content="Демонстрационная витрина овощной лавки «Спелый рынок». Выберите овощи, фрукты и зелень, соберите корзину и загляните на кухню.">
   <meta property="og:url" content="https://damirsaxapo.github.io/spelyi-rynok/">
-  <meta property="og:image" content="https://damirsaxapo.github.io/spelyi-rynok/share.jpg">
+  <meta property="og:image" content="https://damirsaxapo.github.io/spelyi-rynok/share.jpg?v=45ad09949e">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:type" content="image/jpeg">
@@ -30,7 +30,7 @@
   <a class="skip" href="#catalog">Перейти к товарам</a>
   <header id="top"><div class="header-inner shell">
     <a class="wordmark" href="#top" aria-label="Спелый рынок, в начало"><img src="assets/tomato.svg" alt=""><span>Спелый рынок</span></a>
-    <nav aria-label="Навигация"><a href="#catalog">Прилавок</a><a href="#kitchen">На кухне</a></nav>
+    <nav aria-label="Навигация"><a href="#weekly">Корзина недели</a><a href="#catalog">Прилавок</a><a href="#kitchen">На кухне</a></nav>
     <button class="bag-button" data-open-cart><svg aria-hidden="true"><use href="#bag"/></svg><span>Корзина</span><b data-count>0</b></button>
   </div></header>
   <main>
@@ -41,11 +41,33 @@
         <div class="eyebrow"><i></i>Овощная и фруктовая лавка</div>
         <h1 id="hero-title">Вкусно<br><em>с грядки.</em></h1>
         <p>Мясистые томаты, душистая зелень и фрукты,<br class="desktop"> которые хочется съесть по дороге домой.</p>
-        <a class="hero-cta" href="#catalog"><svg aria-hidden="true"><use href="#bag"/></svg>Собрать корзину</a>
+        <div class="hero-actions"><a class="hero-cta" href="#weekly"><svg aria-hidden="true"><use href="#bag"/></svg>Выбрать корзину недели</a><a class="hero-catalog" href="#catalog">На прилавок</a></div>
       </div>
       <a class="price-tag" href="#tomatoes" aria-label="Томаты мясистые, 290 рублей за килограмм. Посмотреть на прилавке" id="hero-tomato">
         <span>На ветке</span><strong>Томаты</strong><small>290 ₽ / кг</small>
       </a>
+    </section>
+    <section class="weekly shell" id="weekly" aria-labelledby="weekly-title">
+      <div class="weekly-heading"><h2 id="weekly-title">Корзина <em>недели</em></h2>
+        <div class="sizes" role="group" aria-label="Размер набора"><button data-size="1" aria-pressed="true">На двоих</button><button data-size="2" aria-pressed="false">Для семьи</button></div>
+      </div>
+      <div class="box-layout">
+        <div class="box-cover">
+          <img id="box-photo" src="assets/box-plums.webp" width="885" height="887" loading="lazy" alt="Бумажный пакет с мясистыми томатами, базиликом и тёмными сливами">
+          <button id="box-recipe" aria-haspopup="dialog">
+            <img src="assets/salad.webp" width="70" height="70" loading="lazy" alt="">
+            <span><small>Рецепт из набора · 10 минут</small><strong>Томаты с базиликом</strong></span>
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 5c3-1 6.5-.5 9 1.5 2.5-2 6-2.5 9-1.5v14c-3-1-6.5-.5-9 1.5-2.5-2-6-2.5-9-1.5zM12 6.5v14"/></svg>
+          </button>
+        </div>
+        <div class="box-details"><h3>Внутри корзины</h3>
+          <ul id="box-items" class="box-items" aria-label="Состав набора"></ul>
+          <div class="box-check"><div><span>Стоимость набора</span><strong id="box-total">490 ₽</strong></div>
+            <button id="box-add" class="box-add"><svg aria-hidden="true"><use href="#bag"/></svg>Добавить набор</button>
+          </div>
+          <p id="box-limit" class="cart-note" hidden>В корзине максимум 99 упаковок одного товара. Уменьшите количество, чтобы добавить набор целиком.</p>
+        </div>
+      </div>
     </section>
     <section class="catalog shell" id="catalog" aria-labelledby="catalog-title">
       <div class="catalog-head"><div><div class="eyebrow dark"><i></i>Каталог лавки</div><h2 id="catalog-title">На прилавке</h2></div>
@@ -73,8 +95,8 @@
   <dialog id="recipe" aria-labelledby="recipe-title">
     <div class="dialog-head"><div class="eyebrow dark"><i></i>Рецепт лавки</div><button data-dismiss class="close" aria-label="Закрыть рецепт">×</button></div>
     <img class="recipe-img" src="assets/salad.webp" alt="" width="1536" height="1024" loading="lazy">
-    <div class="recipe-inner"><h2 id="recipe-title">Томаты с базиликом</h2><p class="recipe-meta">10 минут · На двоих</p>
-      <h3>Ингредиенты</h3><p>500 г мясистых томатов, несколько листьев базилика, 1 ст. л. оливкового масла и щепотка крупной соли.</p>
+    <div class="recipe-inner"><h2 id="recipe-title">Томаты с базиликом</h2><p class="recipe-meta" id="recipe-meta">10 минут · На двоих</p>
+      <h3>Ингредиенты</h3><p id="recipe-ingredients">500 г мясистых томатов, несколько листьев базилика, 1 ст. л. оливкового масла и щепотка крупной соли.</p>
       <h3>Как приготовить</h3><ol><li>Нарежьте томаты крупными дольками и разложите на плоской тарелке.</li><li>Посолите и оставьте на пять минут, чтобы томаты дали сок.</li><li>Порвите базилик руками, добавьте к томатам и полейте маслом.</li></ol>
       <button class="primary" id="recipe-cart">В корзину томаты и базилик · 260 ₽</button>
     </div>

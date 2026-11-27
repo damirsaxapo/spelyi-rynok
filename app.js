@@ -18,6 +18,9 @@ const recipeDialog = document.getElementById("recipe");
 const content = document.getElementById("cart-content");
 const title = document.getElementById("cart-title");
 const status = document.getElementById("announce");
+const byId = new Map(products.map(product => [product.id, product]));
+const box = {size: 1, fruit: "plums"};
+let recipeSize = 1;
 
 try {
   const stored = JSON.parse(localStorage.getItem(key)) || {};
@@ -66,6 +69,74 @@ function updateCart() {
     localStorage.setItem(key, JSON.stringify(Object.fromEntries(cart)));
   } catch { /* In-memory mode. */ }
   products.forEach(p => grid.querySelector('[data-controls="' + p.id + '"]').innerHTML = quantityControl(p));
+  checkBoxLimit();
+}
+
+function boxProducts() {
+  return ["tomatoes", "basil", box.fruit].map(id => byId.get(id));
+}
+
+function checkBoxLimit() {
+  const full = boxProducts().some(p => (cart.get(p.id) || 0) + box.size > 99);
+  document.getElementById("box-add").disabled = full;
+  document.getElementById("box-limit").hidden = !full;
+}
+
+function renderBox() {
+  const selection = boxProducts();
+  const otherFruit = box.fruit === "plums" ? "груши" : "сливы";
+  let price = 0;
+  const rows = selection.map(p => {
+    const amount = box.size * p.price;
+    price += amount;
+    const weight = box.size === 1 ? p.unit : (p.id === "basil" ? "100 г" : "1 кг");
+    const swap = p.id === box.fruit ? '<button id="swap-fruit">Заменить на ' + otherFruit + '</button>' : "";
+    return '<li><img src="assets/' + p.id + '.webp" alt="" width="60" height="60" loading="lazy">' +
+      '<div><strong>' + p.name + '</strong><small>' + weight + '</small>' + swap + '</div><b>' + money(amount) + '</b></li>';
+  });
+  document.getElementById("box-items").innerHTML = rows.join("");
+  document.getElementById("box-total").textContent = money(price);
+  const photo = document.getElementById("box-photo");
+  photo.src = "assets/box-" + box.fruit + ".webp";
+  photo.alt = "Бумажный пакет с томатами, базиликом и " + (box.fruit === "plums" ? "тёмными сливами" : "зелёными грушами");
+  document.querySelectorAll("[data-size]").forEach(button => {
+    button.setAttribute("aria-pressed", String(Number(button.dataset.size) === box.size));
+  });
+  checkBoxLimit();
+}
+
+function addBox() {
+  if (document.getElementById("box-add").disabled) return;
+  for (const p of boxProducts()) cart.set(p.id, (cart.get(p.id) || 0) + box.size);
+  updateCart();
+  renderCart();
+  cartDialog.showModal();
+}
+
+function missingIngredients() {
+  return ["tomatoes", "basil"].map(id => ({
+    product: byId.get(id),
+    needed: Math.max(0, recipeSize - (cart.get(id) || 0))
+  })).filter(item => item.needed > 0);
+}
+
+function openRecipe(size) {
+  recipeSize = size;
+  const isFamily = size === 2;
+  document.getElementById("recipe-meta").textContent = "10 минут · " + (isFamily ? "На четверых" : "На двоих");
+  document.getElementById("recipe-ingredients").textContent = isFamily
+    ? "1 кг мясистых томатов, горсть листьев базилика, 2 ст. л. оливкового масла и крупная соль по вкусу."
+    : "500 г мясистых томатов, несколько листьев базилика, 1 ст. л. оливкового масла и щепотка крупной соли.";
+  const missing = missingIngredients();
+  const missingPrice = missing.reduce((sum, item) => sum + item.needed * item.product.price, 0);
+  const cta = document.getElementById("recipe-cart");
+  if (!missing.length) {
+    cta.textContent = "Продукты уже добавлены · К корзине";
+  } else {
+    const names = missing.map(item => item.product.id === "tomatoes" ? "томаты" : "базилик");
+    cta.textContent = "Добавить " + names.join(" и ") + " · " + money(missingPrice);
+  }
+  recipeDialog.showModal();
 }
 
 function entries() {
@@ -86,7 +157,7 @@ function renderCart() {
     '<div class="unit-cost">' + p.unit + ' · ' + money(p.price) + ' за упаковку</div></div>' + quantityControl(p) + '</div>').join("") +
     '<div class="total"><span>Итого</span><span>' + money(total()) + '</span></div>' +
     '<p class="cart-note">Это демонстрационная покупка. Оплата и доставка отключены.</p>' +
-    '<button class="primary" id="checkout">Оформить демо-заказ</button>';
+    '<button class="primary" id="checkout">Оформить демо-заказ</button><a class="cart-continue" href="#catalog" data-to-catalog>Дополнить с прилавка</a>';
 }
 
 function checkout() {
@@ -120,14 +191,27 @@ document.addEventListener("click", event => {
   const button = event.target.closest("button, a, dialog");
   if (!button) return;
   if (button.hasAttribute("data-filter")) setFilter(button.dataset.filter);
+  if (button.hasAttribute("data-size")) {
+    box.size = Number(button.dataset.size);
+    renderBox();
+    status.textContent = "Состав набора обновлён. Стоимость " + document.getElementById("box-total").textContent;
+  }
+  if (button.id === "swap-fruit") {
+    box.fruit = box.fruit === "plums" ? "pears" : "plums";
+    renderBox();
+    document.getElementById("swap-fruit").focus({preventScroll: true});
+    status.textContent = "В наборе " + byId.get(box.fruit).name + ". Стоимость " + document.getElementById("box-total").textContent;
+  }
+  if (button.id === "box-add") addBox();
+  if (button.id === "box-recipe") openRecipe(box.size);
   if (button.id === "hero-tomato") setFilter("Все", false);
   if (button.hasAttribute("data-change")) changeQuantity(button);
   if (button.hasAttribute("data-open-cart")) { renderCart(); cartDialog.showModal(); }
-  if (button.id === "open-recipe") recipeDialog.showModal();
+  if (button.id === "open-recipe") openRecipe(1);
   if (button.hasAttribute("data-dismiss") || button.hasAttribute("data-to-catalog")) button.closest("dialog").close();
   if (button.id === "checkout") checkout();
   if (button.id === "recipe-cart") {
-    for (const id of ["tomatoes", "basil"]) cart.set(id, Math.min(99, (cart.get(id) || 0) + 1));
+    for (const {product, needed} of missingIngredients()) cart.set(product.id, (cart.get(product.id) || 0) + needed);
     updateCart();
     recipeDialog.close();
     renderCart();
@@ -140,4 +224,5 @@ document.addEventListener("click", event => {
 });
 
 renderProducts();
+renderBox();
 updateBadge();
