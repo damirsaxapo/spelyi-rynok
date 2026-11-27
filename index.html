@@ -1,105 +1,39 @@
 <!doctype html>
-<html lang="ru">
-<head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Спелый рынок — овощная и фруктовая лавка</title>
-  <meta name="description" content="Демонстрационная витрина овощной лавки «Спелый рынок». Выберите овощи, фрукты и зелень, соберите корзину и загляните на кухню.">
-  <meta name="theme-color" content="#faf7ed">
-  <link rel="icon" href="assets/tomato.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="assets/fonts.css"><link rel="stylesheet" href="style.css?v=594a7c3bbe">
-  <link rel="preload" href="assets/garden.webp" as="image" fetchpriority="high">
-  <script defer src="app.js?v=47a7e87206"></script>
-    <meta property="og:type" content="website">
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Спелый рынок — овощная и фруктовая лавка</title>
+<meta name="description" content="Прилавок, сезонная корзина, рецепты и гид по спелым овощам и фруктам. Демонстрационный магазин."><meta name="theme-color" content="#faf7ed"><link rel="icon" href="assets/tomato.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/fonts.css?v=b60edb6d81"><link rel="stylesheet" href="style.css?v=3aabed9358"><script defer src="app.js?v=aee4b945cb"></script>
+  <link rel="canonical" href="https://damirsaxapo.github.io/spelyi-rynok/">
+  <meta property="og:type" content="website">
   <meta property="og:locale" content="ru_RU">
   <meta property="og:title" content="Спелый рынок — овощная и фруктовая лавка">
-  <meta property="og:description" content="Демонстрационная витрина овощной лавки «Спелый рынок». Выберите овощи, фрукты и зелень, соберите корзину и загляните на кухню.">
+  <meta property="og:description" content="Прилавок, сезонная корзина, рецепты и гид по спелым овощам и фруктам. Демонстрационный магазин.">
   <meta property="og:url" content="https://damirsaxapo.github.io/spelyi-rynok/">
-  <meta property="og:image" content="https://damirsaxapo.github.io/spelyi-rynok/share.jpg?v=45ad09949e">
+  <meta property="og:image" content="https://damirsaxapo.github.io/spelyi-rynok/share.jpg?v=e7e56683c8">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:alt" content="Спелый рынок — овощная и фруктовая лавка">
   <meta name="twitter:card" content="summary_large_image">
 </head>
-<body>
-  <svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
+<body data-page="home"><svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
     <symbol id="bag" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M4.5 8.5h15l1.2 12H3.3z"/><path d="M8.3 10V6.6a3.7 3.7 0 0 1 7.4 0V10"/></g></symbol>
     <symbol id="leaf" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19c0-10 6-15 16-15-1 11-6 16-14 14"/><path d="m3 21 12-12"/></g></symbol>
     <symbol id="clock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 8v5l3 2M10 2h4"/></g></symbol>
-  </svg>
-  <a class="skip" href="#catalog">Перейти к товарам</a>
-  <header id="top"><div class="header-inner shell">
-    <a class="wordmark" href="#top" aria-label="Спелый рынок, в начало"><img src="assets/tomato.svg" alt=""><span>Спелый рынок</span></a>
-    <nav aria-label="Навигация"><a href="#weekly">Корзина недели</a><a href="#catalog">Прилавок</a><a href="#kitchen">На кухне</a></nav>
-    <button class="bag-button" data-open-cart><svg aria-hidden="true"><use href="#bag"/></svg><span>Корзина</span><b data-count>0</b></button>
-  </div></header>
-  <main>
-    <section class="hero" aria-labelledby="hero-title">
+  </svg><a class="skip" href="#main">К содержимому</a><header id="top"><div class="header-inner shell"><a class="wordmark" aria-current="page" href="index.html"><img src="assets/tomato.svg" alt=""><span>Спелый рынок</span></a><nav aria-label="Разделы магазина"><a href="catalog.html">Прилавок</a><a href="weekly.html">Корзина недели</a><a href="recipes.html">Рецепты</a><a href="guide.html">Гид лавки</a></nav><a class="bag-button" data-open-cart href="cart.html"><svg aria-hidden="true"><use href="#bag"/></svg><span>Корзина</span><b data-count>0</b></a></div></header><main id="main"><section class="hero" aria-labelledby="hero-title">
       <img class="hero-img" src="assets/garden.webp" alt="Спелые ребристые томаты на зелёной ветке" width="1672" height="941" fetchpriority="high">
       <div class="hero-wash"></div>
       <div class="shell hero-body">
         <div class="eyebrow"><i></i>Овощная и фруктовая лавка</div>
         <h1 id="hero-title">Вкусно<br><em>с грядки.</em></h1>
         <p>Мясистые томаты, душистая зелень и фрукты,<br class="desktop"> которые хочется съесть по дороге домой.</p>
-        <div class="hero-actions"><a class="hero-cta" href="#weekly"><svg aria-hidden="true"><use href="#bag"/></svg>Выбрать корзину недели</a><a class="hero-catalog" href="#catalog">На прилавок</a></div>
+        <div class="hero-actions"><a class="hero-cta" href="weekly.html"><svg aria-hidden="true"><use href="#bag"/></svg>Выбрать корзину недели</a><a class="hero-catalog" href="catalog.html">На прилавок</a></div>
       </div>
-      <a class="price-tag" href="#tomatoes" aria-label="Томаты мясистые, 290 рублей за килограмм. Посмотреть на прилавке" id="hero-tomato">
+      <a class="price-tag" href="product-tomatoes.html" aria-label="Томаты мясистые, 290 рублей за килограмм. Посмотреть на прилавке" id="hero-tomato">
         <span>На ветке</span><strong>Томаты</strong><small>290 ₽ / кг</small>
       </a>
-    </section>
-    <section class="weekly shell" id="weekly" aria-labelledby="weekly-title">
-      <div class="weekly-heading"><h2 id="weekly-title">Корзина <em>недели</em></h2>
-        <div class="sizes" role="group" aria-label="Размер набора"><button data-size="1" aria-pressed="true">На двоих</button><button data-size="2" aria-pressed="false">Для семьи</button></div>
-      </div>
-      <div class="box-layout">
-        <div class="box-cover">
-          <img id="box-photo" src="assets/box-plums.webp" width="885" height="887" loading="lazy" alt="Бумажный пакет с мясистыми томатами, базиликом и тёмными сливами">
-          <button id="box-recipe" aria-haspopup="dialog">
-            <img src="assets/salad.webp" width="70" height="70" loading="lazy" alt="">
-            <span><small>Рецепт из набора · 10 минут</small><strong>Томаты с базиликом</strong></span>
-            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 5c3-1 6.5-.5 9 1.5 2.5-2 6-2.5 9-1.5v14c-3-1-6.5-.5-9 1.5-2.5-2-6-2.5-9-1.5zM12 6.5v14"/></svg>
-          </button>
-        </div>
-        <div class="box-details"><h3>Внутри корзины</h3>
-          <ul id="box-items" class="box-items" aria-label="Состав набора"></ul>
-          <div class="box-check"><div><span>Стоимость набора</span><strong id="box-total">490 ₽</strong></div>
-            <button id="box-add" class="box-add"><svg aria-hidden="true"><use href="#bag"/></svg>Добавить набор</button>
-          </div>
-          <p id="box-limit" class="cart-note" hidden>В корзине максимум 99 упаковок одного товара. Уменьшите количество, чтобы добавить набор целиком.</p>
-        </div>
-      </div>
-    </section>
-    <section class="catalog shell" id="catalog" aria-labelledby="catalog-title">
-      <div class="catalog-head"><div><div class="eyebrow dark"><i></i>Каталог лавки</div><h2 id="catalog-title">На прилавке</h2></div>
-        <div class="filters" role="group" aria-label="Отделы лавки">
-          <button data-filter="Все" aria-pressed="true">Все</button><button data-filter="Овощи" aria-pressed="false">Овощи</button><button data-filter="Фрукты" aria-pressed="false">Фрукты</button><button data-filter="Зелень" aria-pressed="false">Зелень</button>
-        </div>
-      </div>
-      <div id="products" class="products"></div>
-      <noscript>Для выбора товаров и оформления демо-заказа включите JavaScript.</noscript>
-    </section>
-    <section id="kitchen" class="kitchen" aria-labelledby="kitchen-title">
-      <div class="kitchen-text"><div class="eyebrow"><i></i>На кухне с рынком</div>
-        <h2 id="kitchen-title">Салат<br><em>без суеты.</em></h2>
-        <p>Спелый томат, базилик и щепотка соли. Всё, что нужно для лета в тарелке.</p>
-        <button class="recipe-button" id="open-recipe">Открыть рецепт</button>
-      </div>
-      <figure><img src="assets/salad.webp" alt="Томатный салат с базиликом на клетчатой скатерти" width="1536" height="1024" loading="lazy"><figcaption><svg aria-hidden="true"><use href="#clock"/></svg>10 минут</figcaption></figure>
-    </section>
-  </main>
-  <footer class="shell"><a class="wordmark" href="#top"><img src="assets/tomato.svg" alt=""><span>Спелый рынок</span></a><p>Демонстрационная лавка · Заказы учебные</p><a href="#catalog">К прилавку</a></footer>
-  <dialog id="cart" aria-labelledby="cart-title">
-    <div class="dialog-head"><h2 id="cart-title">Ваша корзина</h2><button class="close" data-dismiss aria-label="Закрыть корзину">×</button></div>
-    <div id="cart-content"></div>
-  </dialog>
-  <dialog id="recipe" aria-labelledby="recipe-title">
-    <div class="dialog-head"><div class="eyebrow dark"><i></i>Рецепт лавки</div><button data-dismiss class="close" aria-label="Закрыть рецепт">×</button></div>
-    <img class="recipe-img" src="assets/salad.webp" alt="" width="1536" height="1024" loading="lazy">
-    <div class="recipe-inner"><h2 id="recipe-title">Томаты с базиликом</h2><p class="recipe-meta" id="recipe-meta">10 минут · На двоих</p>
-      <h3>Ингредиенты</h3><p id="recipe-ingredients">500 г мясистых томатов, несколько листьев базилика, 1 ст. л. оливкового масла и щепотка крупной соли.</p>
-      <h3>Как приготовить</h3><ol><li>Нарежьте томаты крупными дольками и разложите на плоской тарелке.</li><li>Посолите и оставьте на пять минут, чтобы томаты дали сок.</li><li>Порвите базилик руками, добавьте к томатам и полейте маслом.</li></ol>
-      <button class="primary" id="recipe-cart">В корзину томаты и базилик · 260 ₽</button>
-    </div>
-  </dialog>
-  <div class="sr-only" role="status" aria-live="polite" id="announce"></div>
-</body></html>
+    </section><section class="shell home-shelf"><div class="shelf-heading"><h2>Сегодня на прилавке</h2><a class="text-link" href="catalog.html">Весь каталог</a></div><div class="products"><article class="product" id="tomatoes" data-group="Овощи"><a class="product-photo" href="product-tomatoes.html" aria-label="Томаты мясистые"><img src="assets/tomatoes.webp" alt="Томаты мясистые" width="510" height="510" loading="lazy"><span class="unit">500 г</span></a><div class="product-info"><div><h3><a href="product-tomatoes.html">Томаты мясистые</a></h3><p>Сочные, с тонкой кожицей</p></div></div><div class="product-buy"><span class="price">145 ₽</span><div data-controls="tomatoes"></div></div></article><article class="product" id="mandarins" data-group="Фрукты"><a class="product-photo" href="product-mandarins.html" aria-label="Мандарины с листом"><img src="assets/mandarins.webp" alt="Мандарины с листом" width="510" height="510" loading="lazy"><span class="unit">1 кг</span></a><div class="product-info"><div><h3><a href="product-mandarins.html">Мандарины с листом</a></h3><p>Сладкие с лёгкой кислинкой</p></div></div><div class="product-buy"><span class="price">340 ₽</span><div data-controls="mandarins"></div></div></article><article class="product" id="radishes" data-group="Овощи"><a class="product-photo" href="product-radishes.html" aria-label="Редис пучковой"><img src="assets/radishes.webp" alt="Редис пучковой" width="510" height="510" loading="lazy"><span class="unit">1 пучок</span></a><div class="product-info"><div><h3><a href="product-radishes.html">Редис пучковой</a></h3><p>Хрустящий, чуть острый</p></div></div><div class="product-buy"><span class="price">135 ₽</span><div data-controls="radishes"></div></div></article></div></section>
+<section class="home-feature"><div class="home-feature-pic"><img src="assets/box-plums.webp" alt="Набор с томатами, зеленью и сливами" loading="lazy"></div><div class="home-feature-copy"><div class="eyebrow dark"><i></i>Готовый набор</div><h2>Корзина<br><em>недели.</em></h2><p>Томаты и базилик к ужину, сливы на десерт. Выберите размер на двоих или на семью, а если любите груши — поменяйте фрукты.</p><a class="box-add" href="weekly.html">Выбрать состав</a></div></section>
+<section class="shell home-shelf"><div class="shelf-heading"><h2>На кухне</h2><a class="text-link" href="recipes.html">Все рецепты</a></div><div class="dish-grid"><a class="dish-card" href="recipe-tomato-basil.html"><div class="dish-img"><img src="assets/salad.webp" alt="Томаты с базиликом" loading="lazy"><span>10 минут</span></div><small>Салат</small><h3>Томаты с базиликом</h3></a><a class="dish-card" href="recipe-citrus-radish.html"><div class="dish-img"><img src="assets/citrus-radish.webp" alt="Редис с мандаринами" loading="lazy"><span>15 минут</span></div><small>Закуска</small><h3>Редис с мандаринами</h3></a><a class="dish-card" href="recipe-roast-fruit.html"><div class="dish-img"><img src="assets/roast-fruit.webp" alt="Груши и сливы из печи" loading="lazy"><span>35 минут</span></div><small>Десерт</small><h3>Груши и сливы из печи</h3></a></div></section>
+<section class="market-note"><div><img src="assets/market.webp" alt="Утренний прилавок с овощами и фруктами под жёлтым тентом" loading="lazy"></div><article><div class="eyebrow"><i></i>Гид лавки</div><h2>Как выбрать<br><em>самое спелое?</em></h2><p>Где надавить на грушу, зачем сливе сизый налёт и как сохранить аромат базилика. Небольшая памятка для похода на рынок.</p><a class="recipe-button" href="guide.html">Открыть гид</a></article></section></main>
+<footer class="site-footer"><div class="shell footer-layout"><a class="wordmark" aria-current="page" href="index.html"><img src="assets/tomato.svg" alt=""><span>Спелый рынок</span></a><nav aria-label="Навигация в подвале"><a href="catalog.html">Прилавок</a><a href="weekly.html">Корзина недели</a><a href="recipes.html">Рецепты</a><a href="guide.html">Гид лавки</a></nav><p>Демонстрационная лавка · Заказы учебные</p></div></footer>
+<div class="sr-only" role="status" aria-live="polite" id="announce"></div></body></html>

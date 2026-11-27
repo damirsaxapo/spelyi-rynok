@@ -1,228 +1,277 @@
 "use strict";
-
 const products = [
-  {id: "tomatoes", name: "Томаты мясистые", group: "Овощи", note: "Сочные, с тонкой кожицей", unit: "500 г", price: 145},
-  {id: "mandarins", name: "Мандарины с листом", group: "Фрукты", note: "Сладкие с лёгкой кислинкой", unit: "1 кг", price: 340},
-  {id: "radishes", name: "Редис пучковой", group: "Овощи", note: "Хрустящий, чуть острый", unit: "1 пучок", price: 135},
-  {id: "pears", name: "Груши Конференция", group: "Фрукты", note: "Медовые, с плотной мякотью", unit: "500 г", price: 185},
-  {id: "basil", name: "Базилик зелёный", group: "Зелень", note: "Пряные нежные листья", unit: "50 г", price: 115},
-  {id: "plums", name: "Сливы тёмные", group: "Фрукты", note: "Бархатистые, янтарные внутри", unit: "500 г", price: 230}
+  {
+    "id": "tomatoes",
+    "name": "Томаты мясистые",
+    "group": "Овощи",
+    "note": "Сочные, с тонкой кожицей",
+    "unit": "500 г",
+    "price": 145
+  },
+  {
+    "id": "mandarins",
+    "name": "Мандарины с листом",
+    "group": "Фрукты",
+    "note": "Сладкие с лёгкой кислинкой",
+    "unit": "1 кг",
+    "price": 340
+  },
+  {
+    "id": "radishes",
+    "name": "Редис пучковой",
+    "group": "Овощи",
+    "note": "Хрустящий, чуть острый",
+    "unit": "1 пучок",
+    "price": 135
+  },
+  {
+    "id": "pears",
+    "name": "Груши Конференция",
+    "group": "Фрукты",
+    "note": "Медовые, с плотной мякотью",
+    "unit": "500 г",
+    "price": 185
+  },
+  {
+    "id": "basil",
+    "name": "Базилик зелёный",
+    "group": "Зелень",
+    "note": "Пряные нежные листья",
+    "unit": "50 г",
+    "price": 115
+  },
+  {
+    "id": "plums",
+    "name": "Сливы тёмные",
+    "group": "Фрукты",
+    "note": "Бархатистые, янтарные внутри",
+    "unit": "500 г",
+    "price": 230
+  }
 ];
-const formatMoney = new Intl.NumberFormat("ru-RU");
-const money = value => formatMoney.format(value) + " ₽";
+const requiredPacks = {
+  "tomato-basil": [
+    {
+      "tomatoes": 1,
+      "basil": 1
+    },
+    {
+      "tomatoes": 2,
+      "basil": 2
+    }
+  ],
+  "citrus-radish": [
+    {
+      "radishes": 1,
+      "mandarins": 1,
+      "basil": 1
+    },
+    {
+      "radishes": 1,
+      "mandarins": 1,
+      "basil": 1
+    }
+  ],
+  "roast-fruit": [
+    {
+      "pears": 1,
+      "plums": 1
+    },
+    {
+      "pears": 2,
+      "plums": 2
+    }
+  ]
+};
+const inventory = new Map(products.map(product => [product.id, product]));
 const key = "spelyi-rynok:cart:v1";
+const cash = new Intl.NumberFormat("ru-RU");
+const money = value => cash.format(value) + " ₽";
+const byId = id => document.getElementById(id);
+const page = document.body.dataset.page;
 const cart = new Map();
-const grid = document.getElementById("products");
-const cartDialog = document.getElementById("cart");
-const recipeDialog = document.getElementById("recipe");
-const content = document.getElementById("cart-content");
-const title = document.getElementById("cart-title");
-const status = document.getElementById("announce");
-const byId = new Map(products.map(product => [product.id, product]));
-const box = {size: 1, fruit: "plums"};
-let recipeSize = 1;
+const status = byId("announce");
+const query = new URLSearchParams(location.search);
+const box = {size: query.get("size") === "2" ? 2 : 1, fruit: query.get("fruit") === "pears" ? "pears" : "plums"};
+let servings = query.get("size") === "2" ? 2 : 1;
+let receiptOpen = false;
 
-try {
-  const stored = JSON.parse(localStorage.getItem(key)) || {};
-  for (const {id} of products) {
-    if (Number.isInteger(stored[id]) && stored[id] > 0 && stored[id] <= 99) cart.set(id, stored[id]);
-  }
-} catch { /* The basket also works in memory when storage is unavailable. */ }
-
-function quantityControl(product) {
-  const count = cart.get(product.id) || 0;
-  if (!count) {
-    return '<button class="add" data-change="1" data-id="' + product.id + '" aria-label="В корзину: ' + product.name + '"><span aria-hidden="true">+</span> В корзину</button>';
-  }
-  return '<div class="qty">' +
-    '<button data-change="-1" data-id="' + product.id + '" aria-label="Убрать одну упаковку: ' + product.name + '">−</button>' +
-    '<output aria-label="Упаковок">' + count + '</output>' +
-    '<button data-change="1" data-id="' + product.id + '" aria-label="Добавить упаковку: ' + product.name + '"' + (count >= 99 ? " disabled" : "") + '>+</button></div>';
+function loadCart() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(key) || "{}");
+    cart.clear();
+    for (const {id} of products) {
+      if (Number.isInteger(saved[id]) && saved[id] > 0 && saved[id] <= 99) cart.set(id, saved[id]);
+    }
+  } catch { /* The current page can also be used without browser storage. */ }
 }
 
-function renderProducts() {
-  grid.innerHTML = products.map(p => '<article class="product" id="' + p.id + '" data-group="' + p.group + '">' +
-    '<div class="product-photo"><img src="assets/' + p.id + '.webp" alt="' + p.name + '" width="510" height="510" loading="lazy"><span class="unit">' + p.unit + '</span></div>' +
-    '<div class="product-info"><div><h3>' + p.name + '</h3><p>' + p.note + '</p></div></div>' +
-    '<div class="product-buy"><span class="price">' + money(p.price) + '</span><div data-controls="' + p.id + '">' + quantityControl(p) + '</div></div></article>').join("");
+function controls(p) {
+  const n = cart.get(p.id) || 0;
+  if (!n) return '<button class="add" data-id="' + p.id + '" data-change="1" aria-label="В корзину: ' + p.name + '"><span aria-hidden="true">+</span> В корзину</button>';
+  return '<div class="qty"><button data-id="' + p.id + '" data-change="-1" aria-label="Убрать одну упаковку: ' + p.name +
+    '">−</button><output aria-label="Упаковок">' + n + '</output><button data-id="' + p.id + '" data-change="1" aria-label="Добавить упаковку: ' +
+    p.name + '"' + (n === 99 ? " disabled" : "") + '>+</button></div>';
 }
 
-function setFilter(filter, announce = true) {
-  let visible = 0;
-  grid.querySelectorAll(".product").forEach(card => {
-    card.hidden = filter !== "Все" && card.dataset.group !== filter;
-    if (!card.hidden) visible++;
-  });
-  document.querySelectorAll("[data-filter]").forEach(button => button.setAttribute("aria-pressed", String(button.dataset.filter === filter)));
-  if (announce) status.textContent = "Раздел " + filter + ". Товаров на прилавке: " + visible;
-}
-
-function updateBadge() {
-  const count = [...cart.values()].reduce((sum, n) => sum + n, 0);
-  document.querySelector("[data-count]").textContent = count;
-  document.querySelector("[data-open-cart]").setAttribute("aria-label", "Открыть корзину. Упаковок: " + count);
-}
-
-function updateCart() {
-  updateBadge();
+function saveCart() {
   try {
     localStorage.setItem(key, JSON.stringify(Object.fromEntries(cart)));
-  } catch { /* In-memory mode. */ }
-  products.forEach(p => grid.querySelector('[data-controls="' + p.id + '"]').innerHTML = quantityControl(p));
-  checkBoxLimit();
-}
-
-function boxProducts() {
-  return ["tomatoes", "basil", box.fruit].map(id => byId.get(id));
-}
-
-function checkBoxLimit() {
-  const full = boxProducts().some(p => (cart.get(p.id) || 0) + box.size > 99);
-  document.getElementById("box-add").disabled = full;
-  document.getElementById("box-limit").hidden = !full;
-}
-
-function renderBox() {
-  const selection = boxProducts();
-  const otherFruit = box.fruit === "plums" ? "груши" : "сливы";
-  let price = 0;
-  const rows = selection.map(p => {
-    const amount = box.size * p.price;
-    price += amount;
-    const weight = box.size === 1 ? p.unit : (p.id === "basil" ? "100 г" : "1 кг");
-    const swap = p.id === box.fruit ? '<button id="swap-fruit">Заменить на ' + otherFruit + '</button>' : "";
-    return '<li><img src="assets/' + p.id + '.webp" alt="" width="60" height="60" loading="lazy">' +
-      '<div><strong>' + p.name + '</strong><small>' + weight + '</small>' + swap + '</div><b>' + money(amount) + '</b></li>';
-  });
-  document.getElementById("box-items").innerHTML = rows.join("");
-  document.getElementById("box-total").textContent = money(price);
-  const photo = document.getElementById("box-photo");
-  photo.src = "assets/box-" + box.fruit + ".webp";
-  photo.alt = "Бумажный пакет с томатами, базиликом и " + (box.fruit === "plums" ? "тёмными сливами" : "зелёными грушами");
-  document.querySelectorAll("[data-size]").forEach(button => {
-    button.setAttribute("aria-pressed", String(Number(button.dataset.size) === box.size));
-  });
-  checkBoxLimit();
-}
-
-function addBox() {
-  if (document.getElementById("box-add").disabled) return;
-  for (const p of boxProducts()) cart.set(p.id, (cart.get(p.id) || 0) + box.size);
-  updateCart();
-  renderCart();
-  cartDialog.showModal();
-}
-
-function missingIngredients() {
-  return ["tomatoes", "basil"].map(id => ({
-    product: byId.get(id),
-    needed: Math.max(0, recipeSize - (cart.get(id) || 0))
-  })).filter(item => item.needed > 0);
-}
-
-function openRecipe(size) {
-  recipeSize = size;
-  const isFamily = size === 2;
-  document.getElementById("recipe-meta").textContent = "10 минут · " + (isFamily ? "На четверых" : "На двоих");
-  document.getElementById("recipe-ingredients").textContent = isFamily
-    ? "1 кг мясистых томатов, горсть листьев базилика, 2 ст. л. оливкового масла и крупная соль по вкусу."
-    : "500 г мясистых томатов, несколько листьев базилика, 1 ст. л. оливкового масла и щепотка крупной соли.";
-  const missing = missingIngredients();
-  const missingPrice = missing.reduce((sum, item) => sum + item.needed * item.product.price, 0);
-  const cta = document.getElementById("recipe-cart");
-  if (!missing.length) {
-    cta.textContent = "Продукты уже добавлены · К корзине";
-  } else {
-    const names = missing.map(item => item.product.id === "tomatoes" ? "томаты" : "базилик");
-    cta.textContent = "Добавить " + names.join(" и ") + " · " + money(missingPrice);
-  }
-  recipeDialog.showModal();
-}
-
-function entries() {
-  return products.filter(p => cart.has(p.id));
+  } catch { /* Memory-only fallback. */ }
+  refresh();
 }
 
 function total() {
-  return entries().reduce((sum, p) => sum + p.price * cart.get(p.id), 0);
+  return Array.from(cart).reduce((sum,[id,n]) => sum + inventory.get(id).price * n, 0);
 }
 
 function renderCart() {
-  title.textContent = "Ваша корзина";
+  const panel = byId("cart-content");
+  if (receiptOpen) return;
+  byId("cart-title").textContent = "Ваша корзина";
   if (!cart.size) {
-    content.innerHTML = '<div class="cart-empty"><p>Корзина пока пуста. Загляните на прилавок за спелыми овощами и фруктами.</p><a class="empty-cta" data-to-catalog href="#catalog">К прилавку</a></div>';
+    panel.innerHTML = '<div class="empty-state"><img src="assets/box-plums.webp" alt="Продукты в бумажном пакете"><div><h2>Пока пусто</h2><p>Начните с готовой корзины недели или выберите продукты по одному на прилавке.</p><a href="catalog.html" class="box-add">На прилавок</a> <a class="text-link" href="weekly.html">Корзина недели</a></div></div>';
     return;
   }
-  content.innerHTML = entries().map(p => '<div class="cart-row"><img src="assets/' + p.id + '.webp" alt=""><div><h3>' + p.name + '</h3>' +
-    '<div class="unit-cost">' + p.unit + ' · ' + money(p.price) + ' за упаковку</div></div>' + quantityControl(p) + '</div>').join("") +
-    '<div class="total"><span>Итого</span><span>' + money(total()) + '</span></div>' +
-    '<p class="cart-note">Это демонстрационная покупка. Оплата и доставка отключены.</p>' +
-    '<button class="primary" id="checkout">Оформить демо-заказ</button><a class="cart-continue" href="#catalog" data-to-catalog>Дополнить с прилавка</a>';
+  const rows = products.filter(p => cart.has(p.id)).map(p =>
+    '<div class="cart-line"><a class="cart-pic" href="product-' + p.id + '.html"><img src="assets/' + p.id + '.webp" alt="' + p.name + '"></a><div class="cart-name"><a href="product-' + p.id + '.html">' + p.name + '</a><small>' + p.unit + ' · ' + money(p.price) + ' за упаковку</small></div>' +
+    controls(p) + '<strong class="line-sum">' + money(p.price * cart.get(p.id)) + '</strong></div>').join("");
+  panel.innerHTML = '<div class="cart-columns"><section class="cart-lines" aria-label="Выбранные продукты">' + rows +
+    '<a class="cart-continue" href="catalog.html">Дополнить с прилавка</a></section><aside class="order-summary"><h2>Ваш заказ</h2><div class="total"><span>Итого</span><span>' + money(total()) +
+    '</span></div><p class="cart-note">Демонстрационный заказ оформляется без оплаты. Доставка отключена.</p><button class="primary" id="checkout">Оформить демо-заказ</button></aside></div>';
 }
 
 function checkout() {
   if (!cart.size) return;
-  const receipt = entries().map(p => '<li><span>' + p.name + ' × ' + cart.get(p.id) + '</span><span>' + money(p.price * cart.get(p.id)) + '</span></li>').join("");
-  title.textContent = "Демо-заказ собран";
-  content.innerHTML = '<p>Ваш список покупок готов. Это пример заказа, деньги не списаны.</p><ul class="receipt">' + receipt +
-    '</ul><div class="total"><span>Сумма</span><span>' + money(total()) + '</span></div><a class="primary" href="#catalog" data-to-catalog>Вернуться на прилавок</a>';
+  const receipt = products.filter(p => cart.has(p.id)).map(p => '<li><span>' + p.name + ' × ' + cart.get(p.id) + '</span><b>' + money(p.price * cart.get(p.id)) + '</b></li>').join("");
+  byId("cart-title").textContent = "Демо-заказ собран";
+  byId("cart-content").innerHTML = '<div class="order-summary receipt-card"><h2>Список покупок</h2><ul class="receipt">' + receipt + '</ul><div class="total"><span>Сумма</span><span>' + money(total()) + '</span></div><p>Покупка учебная. Деньги не списаны.</p><a href="catalog.html" class="primary">Вернуться на прилавок</a></div>';
+  receiptOpen = true;
   cart.clear();
-  updateCart();
-  content.querySelector("a").focus();
+  saveCart();
+  byId("cart-content").querySelector("a").focus();
   status.textContent = "Демо-заказ собран.";
 }
 
-function changeQuantity(button) {
-  const product = products.find(p => p.id === button.dataset.id);
-  const scope = cartDialog.open ? content : grid;
-  const delta = Number(button.dataset.change);
-  const count = Math.max(0, Math.min(99, (cart.get(product.id) || 0) + delta));
-  if (count) cart.set(product.id, count);
-  else cart.delete(product.id);
-  updateCart();
-  if (cartDialog.open) renderCart();
-  const focusTarget = scope.querySelector('[data-id="' + product.id + '"][data-change="' + delta + '"]:not(:disabled)') ||
-    scope.querySelector('[data-id="' + product.id + '"]:not(:disabled)') || scope.querySelector("button, a");
-  focusTarget?.focus({preventScroll: true});
-  status.textContent = product.name + ". В корзине упаковок: " + count;
+function boxProducts() { return ["tomatoes","basil",box.fruit].map(id => inventory.get(id)); }
+
+function paintBox() {
+  const items = boxProducts();
+  byId("box-items").innerHTML = items.map(p => {
+    const weight = box.size === 1 ? p.unit : p.id === "basil" ? "100 г" : "1 кг";
+    const other = box.fruit === "plums" ? "груши" : "сливы";
+    return '<li><img src="assets/' + p.id + '.webp" alt=""><div><strong><a href="product-' + p.id + '.html">' + p.name +
+      '</a></strong><small>' + weight + '</small>' + (p.id === box.fruit ? '<button id="swap-fruit">Заменить на ' + other + '</button>' : '') + '</div><b>' + money(p.price * box.size) + '</b></li>';
+  }).join("");
+  byId("box-total").textContent = money(items.reduce((sum,p) => sum + p.price * box.size, 0));
+  byId("box-photo").src = "assets/box-" + box.fruit + ".webp";
+  byId("box-photo").alt = "Корзина с томатами, базиликом и " + (box.fruit === "plums" ? "тёмными сливами" : "грушами");
+  byId("box-recipe").href = "recipe-tomato-basil.html?size=" + box.size;
+  byId("box-add").disabled = items.some(p => (cart.get(p.id) || 0) + box.size > 99);
+  byId("box-limit").hidden = !byId("box-add").disabled;
+  document.querySelectorAll("[data-size]").forEach(b => b.setAttribute("aria-pressed", String(Number(b.dataset.size) === box.size)));
 }
 
-document.addEventListener("click", event => {
-  const button = event.target.closest("button, a, dialog");
-  if (!button) return;
-  if (button.hasAttribute("data-filter")) setFilter(button.dataset.filter);
-  if (button.hasAttribute("data-size")) {
-    box.size = Number(button.dataset.size);
-    renderBox();
-    status.textContent = "Состав набора обновлён. Стоимость " + document.getElementById("box-total").textContent;
+function recipeNeeds() {
+  const recipe = document.querySelector("[data-recipe]").dataset.recipe;
+  return Object.entries(requiredPacks[recipe][servings-1]).map(([id,target]) => ({
+    p:inventory.get(id), needed:Math.max(0, target - (cart.get(id) || 0))
+  })).filter(item => item.needed > 0);
+}
+
+function paintRecipe() {
+  const needs = recipeNeeds();
+  document.querySelectorAll("[data-servings]").forEach(b => b.setAttribute("aria-pressed", String(Number(b.dataset.servings) === servings)));
+  document.querySelectorAll("[data-small]").forEach(el => el.textContent = servings === 2 ? el.dataset.large : el.dataset.small);
+  byId("recipe-buy-list").textContent = needs.length
+    ? needs.map(({p,needed}) => p.name + " · " + needed + " × " + p.unit).join(" / ")
+    : "Все продукты с прилавка для этого рецепта уже есть в корзине.";
+  byId("recipe-cart").textContent = needs.length
+    ? "Добавить недостающее · " + money(needs.reduce((sum,{p,needed}) => sum + p.price * needed,0))
+    : "Перейти в корзину";
+}
+
+function refresh() {
+  const count = Array.from(cart.values()).reduce((a,b) => a+b, 0);
+  document.querySelector("[data-count]").textContent = count;
+  document.querySelector("[data-open-cart]").setAttribute("aria-label", "Корзина. Упаковок: " + count);
+  document.querySelectorAll("[data-controls]").forEach(wrapper => wrapper.innerHTML = controls(inventory.get(wrapper.dataset.controls)));
+  if (page === "cart") renderCart();
+  if (page === "weekly") paintBox();
+  if (page === "recipe") paintRecipe();
+}
+
+function chooseFilter(group) {
+  const allowed = ["Все","Фрукты","Овощи","Зелень"];
+  if (!allowed.includes(group)) group = "Все";
+  let visible=0;
+  document.querySelectorAll("#products article").forEach(article => {
+    article.hidden = group !== "Все" && group !== article.dataset.group;
+    if (!article.hidden) visible++;
+  });
+  document.querySelectorAll("[data-filter]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.filter === group)));
+  byId("filter-count").textContent = visible + (visible === 1 ? " товар" : visible < 5 ? " товара" : " товаров");
+}
+
+function setQuery(values) {
+  const url = new URL(location.href);
+  for (const [key,value] of Object.entries(values)) url.searchParams.set(key,value);
+  try { history.replaceState(null, "", url); } catch { /* file previews may restrict history */ }
+}
+
+document.addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  if (b.dataset.change) {
+    const id=b.dataset.id;
+    const scope=b.closest("[data-controls]") || byId("cart-content");
+    const value=Math.max(0,Math.min(99,(cart.get(id)||0)+Number(b.dataset.change)));
+    if (value) cart.set(id,value);
+    else cart.delete(id);
+    saveCart();
+    const focus=scope.querySelector('[data-id="'+id+'"][data-change="'+b.dataset.change+'"]:not(:disabled)') || scope.querySelector('[data-id="'+id+'"]:not(:disabled)') || scope.querySelector("a,button");
+    focus?.focus({preventScroll:true});
+    status.textContent = inventory.get(id).name + ". Упаковок в корзине: " + value;
   }
-  if (button.id === "swap-fruit") {
-    box.fruit = box.fruit === "plums" ? "pears" : "plums";
-    renderBox();
-    document.getElementById("swap-fruit").focus({preventScroll: true});
-    status.textContent = "В наборе " + byId.get(box.fruit).name + ". Стоимость " + document.getElementById("box-total").textContent;
+  if (b.dataset.filter) { chooseFilter(b.dataset.filter); setQuery({group:b.dataset.filter}); status.textContent=byId("filter-count").textContent; }
+  if (b.dataset.size || b.id === "swap-fruit") {
+    if (b.dataset.size) box.size=Number(b.dataset.size);
+    else box.fruit=box.fruit === "plums" ? "pears" : "plums";
+    paintBox();
+    setQuery(box);
+    if (b.id === "swap-fruit") byId("swap-fruit").focus({preventScroll:true});
+    status.textContent = "Состав обновлён. Стоимость " + byId("box-total").textContent;
   }
-  if (button.id === "box-add") addBox();
-  if (button.id === "box-recipe") openRecipe(box.size);
-  if (button.id === "hero-tomato") setFilter("Все", false);
-  if (button.hasAttribute("data-change")) changeQuantity(button);
-  if (button.hasAttribute("data-open-cart")) { renderCart(); cartDialog.showModal(); }
-  if (button.id === "open-recipe") openRecipe(1);
-  if (button.hasAttribute("data-dismiss") || button.hasAttribute("data-to-catalog")) button.closest("dialog").close();
-  if (button.id === "checkout") checkout();
-  if (button.id === "recipe-cart") {
-    for (const {product, needed} of missingIngredients()) cart.set(product.id, (cart.get(product.id) || 0) + needed);
-    updateCart();
-    recipeDialog.close();
-    renderCart();
-    cartDialog.showModal();
+  if (b.id === "box-add") {
+    for (const p of boxProducts()) cart.set(p.id,(cart.get(p.id)||0)+box.size);
+    saveCart();
+    location.assign("cart.html");
   }
-  if (event.target === button && button.tagName === "DIALOG") {
-    const bounds = button.getBoundingClientRect();
-    if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) button.close();
+  if (b.dataset.servings) {
+    servings=Number(b.dataset.servings);
+    paintRecipe();
+    setQuery({size:servings});
+    status.textContent = "Состав обновлён. " + byId("recipe-cart").textContent;
   }
+  if (b.id === "recipe-cart") {
+    for (const {p,needed} of recipeNeeds()) cart.set(p.id,(cart.get(p.id)||0)+needed);
+    saveCart();
+    location.assign("cart.html");
+  }
+  if (b.id === "checkout") checkout();
 });
 
-renderProducts();
-renderBox();
-updateBadge();
+function redirectLegacy() {
+  if (page !== "home") return;
+  const route = {"#weekly":"weekly.html","#catalog":"catalog.html","#kitchen":"recipes.html","#tomatoes":"product-tomatoes.html"}[location.hash];
+  if (route) location.replace(route);
+}
+redirectLegacy();
+window.addEventListener("hashchange",redirectLegacy);
+window.addEventListener("pageshow", () => { loadCart(); refresh(); });
+window.addEventListener("storage", e => {
+  if (e.key === key || e.key === null) { receiptOpen=false; loadCart(); refresh(); }
+});
+loadCart();
+refresh();
+if (page === "catalog") chooseFilter(query.get("group") || "Все");
