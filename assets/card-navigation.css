@@ -1,0 +1,16 @@
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-group(card-photograph) {
+    animation-duration: 380ms;
+    animation-timing-function: cubic-bezier(.23, 1, .32, 1);
+    overflow: clip;
+  }
+  ::view-transition-old(card-photograph),
+  ::view-transition-new(card-photograph) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    mix-blend-mode: normal;
+  }
+  ::view-transition-group(root) { animation-duration: 170ms; }
+}
