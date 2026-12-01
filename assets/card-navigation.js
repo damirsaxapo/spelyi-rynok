@@ -19,6 +19,8 @@
 
   function stage(transition, from, to, completion) {
     if (!transition) return;
+    // The browser rejects ready when a navigation resumes without a shared photograph.
+    transition.ready.catch(() => {});
     if (!from || !to || matchMedia('(prefers-reduced-motion: reduce)').matches) {
       transition.skipTransition();
       return;
